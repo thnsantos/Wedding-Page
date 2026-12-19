@@ -1,0 +1,2 @@
+import { NextResponse } from "next/server"; import { messageSchema } from "@/lib/validations";
+export async function POST(request:Request){const parsed=messageSchema.safeParse(await request.json());if(!parsed.success)return NextResponse.json({error:parsed.error.issues[0]?.message||"Dados inválidos."},{status:400});if(!process.env.NEXT_PUBLIC_SUPABASE_URL)return NextResponse.json({ok:true,demo:true});return NextResponse.json({ok:false,error:"Integração com banco será concluída ao configurar o Supabase."},{status:503});}

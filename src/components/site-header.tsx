@@ -1,0 +1,4 @@
+"use client";
+import Link from "next/link"; import { useState } from "react";
+const links = [{ href:"/", label:"Casamento" },{ href:"/cha-de-panela", label:"Chá de Panela" },{ href:"/mural-de-mensagens", label:"Mural de Mensagens" },{ href:"/confirmar-presenca", label:"Confirmar Presença" }];
+export function SiteHeader() { const [open,setOpen]=useState(false); return <header className="site-header"><div className="container header-inner"><Link className="brand" href="/">A &amp; T<small>08 . 08 . 2027</small></Link><nav className="desktop-nav" aria-label="Navegação principal">{links.map(l=><Link href={l.href} key={l.href}>{l.label}</Link>)}</nav><button className="menu-button" onClick={()=>setOpen(!open)} aria-expanded={open}>{open?"Fechar":"Menu"}</button>{open&&<nav className="mobile-nav" aria-label="Navegação móvel">{links.map(l=><Link onClick={()=>setOpen(false)} href={l.href} key={l.href}>{l.label}</Link>)}</nav>}</div></header>; }

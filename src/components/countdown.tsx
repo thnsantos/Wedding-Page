@@ -1,0 +1,4 @@
+"use client";
+import { useEffect, useState } from "react";
+function getTime(date:string){ const diff=Math.max(0,new Date(date).getTime()-Date.now()); return { dias:Math.floor(diff/86400000), horas:Math.floor(diff/3600000)%24, min:Math.floor(diff/60000)%60, seg:Math.floor(diff/1000)%60 }; }
+export function Countdown({targetDate}:{targetDate:string}) { const [time,setTime]=useState({dias:0,horas:0,min:0,seg:0}); useEffect(()=>{const update=()=>setTime(getTime(targetDate));const initial=window.setTimeout(update,0);const i=window.setInterval(update,1000);return()=>{window.clearTimeout(initial);window.clearInterval(i)}},[targetDate]); return <div className="countdown" aria-label="Contagem regressiva">{Object.entries(time).map(([label,value])=><div className="counter" key={label}><strong>{String(value).padStart(2,"0")}</strong><span>{label}</span></div>)}</div>; }
