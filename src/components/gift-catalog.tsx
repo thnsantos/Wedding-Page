@@ -1,4 +1,33 @@
 "use client";
-import { useMemo,useState } from "react"; import { siteContent } from "@/lib/site-content";
-const categories=["Todos","Casa","Cozinha","Mesa"];
-export function GiftCatalog(){const [category,setCategory]=useState("Todos");const [selected,setSelected]=useState<string|null>(null);const [name,setName]=useState("");const [status,setStatus]=useState("");const gifts=useMemo(()=>siteContent.gifts.filter(g=>category==="Todos"||g.category===category),[category]);async function reserve(){if(!selected||name.trim().length<3)return setStatus("Informe seu nome completo para reservar.");const r=await fetch("/api/gift-reservations",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({giftId:selected,fullName:name})});const j=await r.json();setStatus(r.ok?(j.demo?"Reserva validada no modo demonstração. Nada foi salvo.":"Presente reservado! Você receberá as próximas instruções."):(j.error||"Não foi possível reservar."));}return <><div className="gift-layout"><aside className="filter-panel"><h2>Presentes</h2><div className="filter-list">{categories.map(c=><button key={c} aria-pressed={category===c} onClick={()=>setCategory(c)}>{c}</button>)}</div></aside><div className="gift-grid">{gifts.map(g=><article className="gift-card" key={g.id}><div className="gift-image">{g.icon}</div><div className="gift-card-body"><div className="gift-meta">{g.category}</div><h3>{g.name}</h3><p>{g.description}</p><span className={`gift-status ${g.available===0?"gift-status--reserved":""}`}>{g.available===0?"Reservado":"Disponível"}</span><button disabled={!g.available} className="button button--outline" onClick={()=>{setSelected(g.id);setStatus("")}}>{g.available?"Reservar presente":"Indisponível"}</button></div></article>)}</div></div>{selected&&<div className="form-shell" style={{marginTop:"3rem"}}><div className="form-title"><p className="eyebrow">Reserva de presente</p><h2>Quase lá</h2></div><div className="field"><label htmlFor="guest">Seu nome completo</label><input id="guest" value={name} onChange={e=>setName(e.target.value)} /></div><div className="choices"><button className="button" onClick={reserve}>Confirmar reserva</button><button className="button button--outline" onClick={()=>setSelected(null)}>Cancelar</button></div>{status&&<p className="form-status">{status}</p>}</div>}</>}
+
+import { useMemo, useState } from "react";
+import Image from "next/image";
+import { siteContent } from "@/lib/site-content";
+
+export function GiftCatalog() {
+  const [search, setSearch] = useState("");
+  const [selected, setSelected] = useState<(typeof siteContent.gifts)[number] | null>(null);
+  const gifts = useMemo(() => {
+    const normalize = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    return siteContent.gifts.filter((gift) => normalize(gift.name).includes(normalize(search.trim())));
+  }, [search]);
+
+  return <>
+    <div className="catalog-toolbar">
+      <div className="field catalog-search"><label htmlFor="gift-search">Buscar presente</label><input id="gift-search" type="search" placeholder="Digite o nome do presente" value={search} onChange={(event) => setSearch(event.target.value)} /></div>
+      <div className="catalog-summary"><span>{siteContent.gifts.length} presentes na lista</span><span>Disponibilidade em breve</span></div>
+      <div className="catalog-filters" aria-label="Filtros de disponibilidade"><button type="button" aria-pressed="true">Todos</button><button type="button" disabled>Disponíveis</button><button type="button" disabled>Reservados</button></div>
+    </div>
+    <div className="gift-grid">{gifts.map((gift) => <article className="gift-card" key={gift.id}>
+      <div className="gift-image"><Image src={`/images/presentes/${gift.id}.webp`} alt="" width={1254} height={1254} sizes="(max-width: 760px) 90vw, (max-width: 1024px) 45vw, 30vw" /></div>
+      <div className="gift-card-body"><h3>{gift.name}</h3><button className="button" type="button" onClick={() => setSelected(gift)}>Quero presentear</button></div>
+    </article>)}</div>
+    {gifts.length === 0 && <p className="catalog-empty">Nenhum presente encontrado. Tente outra busca.</p>}
+    {selected && <div className="gift-modal-backdrop" onClick={() => setSelected(null)}><div className="gift-modal form-shell" role="dialog" aria-modal="true" aria-labelledby="gift-modal-title" onClick={(event) => event.stopPropagation()}>
+      <div className="gift-image"><Image src={`/images/presentes/${selected.id}.webp`} alt="" width={1254} height={1254} sizes="480px" /></div>
+      <h2 id="gift-modal-title">{selected.name}</h2>
+      <p>As reservas online ainda estão sendo preparadas. Em breve você poderá escolher seu presente por aqui.</p>
+      <button className="button button--outline" type="button" onClick={() => setSelected(null)}>Fechar</button>
+    </div></div>}
+  </>;
+}

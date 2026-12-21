@@ -1,2 +1,7 @@
-import { NextResponse } from "next/server"; import { reservationSchema } from "@/lib/validations"; import { siteContent } from "@/lib/site-content";
-export async function POST(request:Request){const parsed=reservationSchema.safeParse(await request.json());if(!parsed.success)return NextResponse.json({error:"Dados de reserva inválidos."},{status:400});const gift=siteContent.gifts.find(g=>g.id===parsed.data.giftId);if(!gift||!gift.available)return NextResponse.json({error:"Este presente não está disponível."},{status:409});if(!process.env.NEXT_PUBLIC_SUPABASE_URL)return NextResponse.json({ok:true,demo:true});return NextResponse.json({ok:false,error:"Integração com banco será concluída ao configurar o Supabase."},{status:503});}
+import { NextResponse } from "next/server";
+
+// Reservation writes remain disabled until server-side spam protection and the
+// transactional Supabase integration are configured.
+export async function POST() {
+  return NextResponse.json({ error: "As reservas online ainda não estão disponíveis." }, { status: 503 });
+}
