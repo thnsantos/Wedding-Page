@@ -1,5 +1,5 @@
 export const siteContent = {
-  couple: { firstName: "Ana Carolina", secondName: "Tiago" }, wedding: { date: "2027-08-08T15:00:00-03:00" }, demoMode: !process.env.NEXT_PUBLIC_SUPABASE_URL,
+  couple: { firstName: "Ana", secondName: "Thiago" }, wedding: { date: "2027-08-08T16:30:00-03:00" }, demoMode: !process.env.NEXT_PUBLIC_SUPABASE_URL,
   gifts: [
     { id:"jogo-tacas", name:"Jogo de taças", category:"Mesa", description:"Um mimo para os nossos brindes futuros.", desired:1, available:1, icon:"♧" },
     { id:"jogo-cama", name:"Jogo de cama", category:"Casa", description:"Conforto para o nosso novo lar.", desired:2, available:2, icon:"✦" },

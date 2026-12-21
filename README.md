@@ -1,4 +1,4 @@
-# Ana Carolina & Tiago
+# Ana Carolina & Thiago
 
 Site de casamento em Next.js, com visual toscano/Toile de Jouy e base preparada para Supabase.
 
