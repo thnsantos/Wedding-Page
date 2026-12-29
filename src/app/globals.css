@@ -35,20 +35,21 @@
 .gift-modal-backdrop { position:fixed; inset:0; z-index:100; display:grid; place-items:center; padding:1rem; background:rgba(40,43,32,.55); }
 .gift-modal { position:relative; width:min(100%,820px); max-height:90vh; overflow:auto; text-align:center; }
 .gift-modal .gift-image { margin-bottom:1.5rem; }
-.gift-modal h2 { font-size:2.2rem; line-height:1.1; }
+.gift-modal h2 { margin-bottom:.55rem; font-size:2.2rem; line-height:1.1; }
 .gift-modal-close { position:absolute; top:1rem; right:1rem; z-index:1; width:2.5rem; height:2.5rem; border:1px solid var(--line); border-radius:50%; background:var(--paper); color:var(--deep-olive); font-size:1.5rem; cursor:pointer; }
-.gift-options-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:stretch; gap:1.25rem; margin:2rem 0; text-align:left; }
+.gift-options-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:stretch; gap:1.25rem; margin:1.15rem 0; text-align:left; }
 .gift-option-card { display:flex; flex-direction:column; min-height:270px; padding:1.5rem; border:1px solid var(--line); background:var(--ivory); }
-.gift-option-card h3,.gift-message-form h3 { margin-bottom:.7rem; font-size:1.55rem; line-height:1.15; }
+.gift-option-card h3,.gift-message-form h3 { margin-bottom:.4rem; font-size:1.55rem; line-height:1.15; }
 .gift-option-card p { color:#626555; font-size:.88rem; }
 .gift-option-card > .button { width:100%; margin-top:auto; }
 .gift-pix-details { display:flex; flex:1; flex-direction:column; overflow-wrap:anywhere; }
+.gift-pix-details > p:nth-child(2) { margin-bottom:1.1rem; }
 .gift-pix-details > .button { width:100%; margin-top:auto; }
 .gift-modal .button:not(:disabled) { min-height:48px; background:var(--deep-olive); border-color:var(--deep-olive); color:var(--paper); }
 .gift-modal .button:hover:not(:disabled) { background:#63694d; border-color:#63694d; color:var(--paper); }
 .gift-modal .button:focus-visible { outline:2px solid var(--olive); outline-offset:3px; }
 .gift-modal .button:disabled { opacity:.55; cursor:not-allowed; }
-.gift-price { color:var(--deep-olive)!important; font-family:var(--font-display); font-size:1.8rem!important; }
+.gift-price { margin:.35rem 0 .8rem; color:var(--deep-olive)!important; font-family:var(--font-display); font-size:1.8rem!important; }
 .gift-pix-key { user-select:all; }
 .gift-message-form { width:min(100%,620px); margin:2.25rem auto 0; padding-top:2.25rem; border-top:1px solid var(--line); text-align:left; }
 .gift-message-form .form-title { margin-bottom:1.75rem; }
@@ -59,7 +60,7 @@
 .gift-modal-dismiss { min-width:150px; margin-top:1.5rem; }
 .catalog-empty { padding:2rem 0; color:var(--olive); }
 @media (min-width:761px) and (max-width:1024px) { .gift-grid { grid-template-columns:repeat(2,1fr); } }
-@media (max-width:600px) { .gift-options-grid { grid-template-columns:1fr; gap:.85rem; margin:1.5rem 0; } .gift-option-card { min-height:0; padding:1.15rem; } .gift-modal { padding:1.25rem; } .gift-card-heading { grid-template-columns:minmax(0,1fr); gap:.5rem; } .gift-card-price { justify-self:start; } }
+@media (max-width:600px) { .gift-options-grid { grid-template-columns:1fr; gap:.85rem; margin:1rem 0; } .gift-option-card { min-height:0; padding:1.15rem; } .gift-modal { padding:1.25rem; } .gift-card-heading { grid-template-columns:minmax(0,1fr); gap:.5rem; } .gift-card-price { justify-self:start; } }
 @media (prefers-reduced-motion:reduce) { .gift-card { transition:none; } .gift-card:hover { transform:none; } }
 
 .gift-image { overflow:hidden; }

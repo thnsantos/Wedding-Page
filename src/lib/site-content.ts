@@ -67,4 +67,10 @@ export const giftPaymentOptions: Record<string, {
     pixKey: "thiagoncsantos0@gmail.com",
     pixRecipient: "Thiago Nascimento dos Santos",
   },
+  sanduicheira: {
+    purchaseUrl: "https://www.amazon.com.br/dp/B0B5B7ZCZZ",
+    price: 130,
+    pixKey: "thiagoncsantos0@gmail.com",
+    pixRecipient: "Thiago Nascimento dos Santos",
+  },
 };
