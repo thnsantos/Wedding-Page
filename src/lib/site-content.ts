@@ -73,4 +73,10 @@ export const giftPaymentOptions: Record<string, {
     pixKey: "thiagoncsantos0@gmail.com",
     pixRecipient: "Thiago Nascimento dos Santos",
   },
+  "air-fryer-de-5-litros": {
+    purchaseUrl: "https://www.amazon.com.br/dp/B0BZJDB39Z",
+    price: 550,
+    pixKey: "thiagoncsantos0@gmail.com",
+    pixRecipient: "Thiago Nascimento dos Santos",
+  },
 };

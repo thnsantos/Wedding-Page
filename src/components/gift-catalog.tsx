@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { giftPaymentOptions, siteContent } from "@/lib/site-content";
 
@@ -12,10 +12,56 @@ export function GiftCatalog() {
   const [messageStatus, setMessageStatus] = useState("");
   const [messageError, setMessageError] = useState("");
   const [pixStatus, setPixStatus] = useState("");
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
   const gifts = useMemo(() => {
     const normalize = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
     return siteContent.gifts.filter((gift) => normalize(gift.name).includes(normalize(search.trim())));
   }, [search]);
+
+  useEffect(() => {
+    if (!selected) return;
+
+    const dialog = dialogRef.current;
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeButtonRef.current?.focus();
+
+    function handleDialogKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setSelected(null);
+        return;
+      }
+      if (event.key !== "Tab" || !dialog) return;
+
+      const focusable = Array.from(dialog.querySelectorAll<HTMLElement>(
+        'a[href], button:not(:disabled), input:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])',
+      ));
+      if (focusable.length === 0) {
+        event.preventDefault();
+        dialog.focus();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    document.addEventListener("keydown", handleDialogKeyDown);
+    return () => {
+      document.removeEventListener("keydown", handleDialogKeyDown);
+      document.body.style.overflow = previousOverflow;
+      previousFocus?.focus();
+    };
+  }, [selected]);
 
   async function submitMessage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -74,8 +120,8 @@ export function GiftCatalog() {
       const pixKey = payment?.pixKey;
       const pixRecipient = payment?.pixRecipient;
 
-      return <div className="gift-modal-backdrop" onClick={() => setSelected(null)}><div className="gift-modal form-shell" role="dialog" aria-modal="true" aria-labelledby="gift-modal-title" onClick={(event) => event.stopPropagation()}>
-        <button className="gift-modal-close" type="button" onClick={() => setSelected(null)} aria-label="Fechar detalhes do presente">×</button>
+      return <div className="gift-modal-backdrop" onClick={() => setSelected(null)}><div className="gift-modal form-shell" ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="gift-modal-title" tabIndex={-1} onClick={(event) => event.stopPropagation()}>
+        <button className="gift-modal-close" ref={closeButtonRef} type="button" onClick={() => setSelected(null)} aria-label="Fechar detalhes do presente">×</button>
         <div className="gift-image"><Image src={`/images/presentes/${selected.id}.webp`} alt={`Imagem de ${selected.name}`} width={1254} height={1254} sizes="480px" /></div>
         <p className="eyebrow">Uma forma de presentear</p>
         <h2 id="gift-modal-title">{selected.name}</h2>
