@@ -1,16 +1,55 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { FormEvent, useMemo, useState } from "react";
 import Image from "next/image";
-import { siteContent } from "@/lib/site-content";
+import { giftPaymentOptions, siteContent } from "@/lib/site-content";
 
 export function GiftCatalog() {
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<(typeof siteContent.gifts)[number] | null>(null);
+  const [messageStatus, setMessageStatus] = useState("");
+  const [messageError, setMessageError] = useState("");
+  const [pixStatus, setPixStatus] = useState("");
   const gifts = useMemo(() => {
     const normalize = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
     return siteContent.gifts.filter((gift) => normalize(gift.name).includes(normalize(search.trim())));
   }, [search]);
+
+  async function submitMessage(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setMessageStatus("");
+    setMessageError("");
+
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+    try {
+      const response = await fetch("/api/messages", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ fullName: formData.get("fullName"), message: formData.get("message") }),
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        setMessageError(result.error || "Não foi possível enviar a mensagem.");
+        return;
+      }
+      setMessageStatus(result.demo
+        ? "Mensagem validada. No modo de demonstração ela ainda não é salva."
+        : "Mensagem enviada para moderação.");
+      form.reset();
+    } catch {
+      setMessageError("Não foi possível conectar. Tente novamente.");
+    }
+  }
+
+  async function copyPixKey(pixKey: string) {
+    try {
+      await navigator.clipboard.writeText(pixKey);
+      setPixStatus("Chave Pix copiada.");
+    } catch {
+      setPixStatus("Não foi possível copiar. Selecione e copie a chave exibida.");
+    }
+  }
 
   return <>
     <div className="catalog-toolbar">
@@ -18,16 +57,60 @@ export function GiftCatalog() {
       <div className="catalog-summary"><span>{siteContent.gifts.length} presentes na lista</span><span>Disponibilidade em breve</span></div>
       <div className="catalog-filters" aria-label="Filtros de disponibilidade"><button type="button" aria-pressed="true">Todos</button><button type="button" disabled>Disponíveis</button><button type="button" disabled>Reservados</button></div>
     </div>
-    <div className="gift-grid">{gifts.map((gift) => <article className="gift-card" key={gift.id}>
-      <div className="gift-image"><Image src={`/images/presentes/${gift.id}.webp`} alt="" width={1254} height={1254} sizes="(max-width: 760px) 90vw, (max-width: 1024px) 45vw, 30vw" /></div>
-      <div className="gift-card-body"><h3>{gift.name}</h3><button className="button" type="button" onClick={() => setSelected(gift)}>Quero presentear</button></div>
-    </article>)}</div>
+    <div className="gift-grid">{gifts.map((gift) => {
+      const price = giftPaymentOptions[gift.id]?.price;
+      return <article className="gift-card" key={gift.id}>
+        <div className="gift-image"><Image src={`/images/presentes/${gift.id}.webp`} alt={`Imagem de ${gift.name}`} width={1254} height={1254} sizes="(max-width: 760px) 90vw, (max-width: 1024px) 45vw, 30vw" /></div>
+        <div className="gift-card-body"><div className="gift-card-heading"><h3>{gift.name}</h3>{price !== null && price !== undefined && <span className="gift-card-price">{new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(price)}</span>}</div><button className="button" type="button" onClick={() => { setSelected(gift); setMessageStatus(""); setMessageError(""); setPixStatus(""); }}>Quero presentear</button></div>
+      </article>;
+    })}</div>
     {gifts.length === 0 && <p className="catalog-empty">Nenhum presente encontrado. Tente outra busca.</p>}
-    {selected && <div className="gift-modal-backdrop" onClick={() => setSelected(null)}><div className="gift-modal form-shell" role="dialog" aria-modal="true" aria-labelledby="gift-modal-title" onClick={(event) => event.stopPropagation()}>
-      <div className="gift-image"><Image src={`/images/presentes/${selected.id}.webp`} alt="" width={1254} height={1254} sizes="480px" /></div>
-      <h2 id="gift-modal-title">{selected.name}</h2>
-      <p>As reservas online ainda estão sendo preparadas. Em breve você poderá escolher seu presente por aqui.</p>
-      <button className="button button--outline" type="button" onClick={() => setSelected(null)}>Fechar</button>
-    </div></div>}
+    {selected && (() => {
+      const payment = giftPaymentOptions[selected.id];
+      const price = payment?.price;
+      const purchaseUrl = payment?.purchaseUrl;
+      const pixKey = payment?.pixKey;
+      const pixRecipient = payment?.pixRecipient;
+
+      return <div className="gift-modal-backdrop" onClick={() => setSelected(null)}><div className="gift-modal form-shell" role="dialog" aria-modal="true" aria-labelledby="gift-modal-title" onClick={(event) => event.stopPropagation()}>
+        <button className="gift-modal-close" type="button" onClick={() => setSelected(null)} aria-label="Fechar detalhes do presente">×</button>
+        <div className="gift-image"><Image src={`/images/presentes/${selected.id}.webp`} alt={`Imagem de ${selected.name}`} width={1254} height={1254} sizes="480px" /></div>
+        <p className="eyebrow">Uma forma de presentear</p>
+        <h2 id="gift-modal-title">{selected.name}</h2>
+
+        <div className="gift-options-grid">
+          <section className="gift-option-card" aria-labelledby="gift-store-title">
+            <p className="eyebrow">Opção 1</p>
+            <h3 id="gift-store-title">Comprar o presente</h3>
+            <p>Você pode comprar este produto diretamente na loja indicada.</p>
+            {purchaseUrl
+              ? <a className="button" href={purchaseUrl} target="_blank" rel="noopener noreferrer">Abrir loja</a>
+              : <button className="button" type="button" disabled>Link da loja pendente</button>}
+          </section>
+
+          <section className="gift-option-card" aria-labelledby="gift-pix-title">
+            <p className="eyebrow">Opção 2</p>
+            <h3 id="gift-pix-title">Enviar o valor por Pix</h3>
+            {price !== null && price !== undefined
+              ? <p className="gift-price">{new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(price)}</p>
+              : <p>O valor do presente será informado aqui.</p>}
+            {pixKey
+              ? <div className="gift-pix-details"><p><strong>Destinatário:</strong> {pixRecipient || "A definir"}</p><p><strong>Chave Pix:</strong> <span className="gift-pix-key">{pixKey}</span></p><button className="button button--outline" type="button" onClick={() => copyPixKey(pixKey)}>Copiar chave Pix</button></div>
+              : <p className="muted">Os dados do Pix serão adicionados aqui.</p>}
+            {pixStatus && <p className="form-status" aria-live="polite">{pixStatus}</p>}
+          </section>
+        </div>
+
+        <form className="gift-message-form" onSubmit={submitMessage}>
+          <div className="form-title"><p className="eyebrow">Com carinho</p><h3>Deixe uma mensagem</h3></div>
+          <div className="field"><label htmlFor="gift-message-name">Seu nome</label><input id="gift-message-name" name="fullName" required minLength={3} maxLength={120} /></div>
+          <div className="field"><label htmlFor="gift-message-text">Agradecimento ou felicitação</label><textarea id="gift-message-text" name="message" required minLength={5} maxLength={700} /></div>
+          <button className="button" type="submit">Enviar mensagem</button>
+          {messageStatus && <p className="form-status form-status--success" aria-live="polite">{messageStatus}</p>}
+          {messageError && <p className="form-status form-status--error" aria-live="polite">{messageError}</p>}
+        </form>
+        <button className="button button--outline gift-modal-dismiss" type="button" onClick={() => setSelected(null)}>Fechar</button>
+      </div></div>;
+    })()}
   </>;
 }

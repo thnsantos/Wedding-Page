@@ -54,3 +54,17 @@ export const siteContent = {
   ],
   messages: [ { name:"Família", text:"Que a nova jornada de vocês seja sempre repleta de amor, leveza e bons encontros.", date:"Em breve" }, { name:"Amigos", text:"Estamos muito felizes em celebrar este dia tão especial ao lado de vocês.", date:"Em breve" } ],
 } as const;
+
+export const giftPaymentOptions: Record<string, {
+  purchaseUrl: string;
+  price: number | null;
+  pixKey: string;
+  pixRecipient: string;
+}> = {
+  "jogo-de-panelas-antiaderentes": {
+    purchaseUrl: "https://www.amazon.com.br/dp/B0CSZ9G1H8",
+    price: 720,
+    pixKey: "thiagoncsantos0@gmail.com",
+    pixRecipient: "Thiago Nascimento dos Santos",
+  },
+};
