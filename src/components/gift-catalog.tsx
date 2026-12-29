@@ -4,6 +4,8 @@ import { FormEvent, useMemo, useState } from "react";
 import Image from "next/image";
 import { giftPaymentOptions, siteContent } from "@/lib/site-content";
 
+const currencyFormatter = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+
 export function GiftCatalog() {
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<(typeof siteContent.gifts)[number] | null>(null);
@@ -61,7 +63,7 @@ export function GiftCatalog() {
       const price = giftPaymentOptions[gift.id]?.price;
       return <article className="gift-card" key={gift.id}>
         <div className="gift-image"><Image src={`/images/presentes/${gift.id}.webp`} alt={`Imagem de ${gift.name}`} width={1254} height={1254} sizes="(max-width: 760px) 90vw, (max-width: 1024px) 45vw, 30vw" /></div>
-        <div className="gift-card-body"><div className="gift-card-heading"><h3>{gift.name}</h3>{price !== null && price !== undefined && <span className="gift-card-price">{new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(price)}</span>}</div><button className="button" type="button" onClick={() => { setSelected(gift); setMessageStatus(""); setMessageError(""); setPixStatus(""); }}>Quero presentear</button></div>
+        <div className="gift-card-body"><div className="gift-card-heading"><h3>{gift.name}</h3>{price !== null && price !== undefined && <span className="gift-card-price">{currencyFormatter.format(price)}</span>}</div><button className="button" type="button" onClick={() => { setSelected(gift); setMessageStatus(""); setMessageError(""); setPixStatus(""); }}>Quero presentear</button></div>
       </article>;
     })}</div>
     {gifts.length === 0 && <p className="catalog-empty">Nenhum presente encontrado. Tente outra busca.</p>}
@@ -92,10 +94,10 @@ export function GiftCatalog() {
             <p className="eyebrow">Opção 2</p>
             <h3 id="gift-pix-title">Enviar o valor por Pix</h3>
             {price !== null && price !== undefined
-              ? <p className="gift-price">{new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(price)}</p>
+              ? <p className="gift-price">{currencyFormatter.format(price)}</p>
               : <p>O valor do presente será informado aqui.</p>}
             {pixKey
-              ? <div className="gift-pix-details"><p><strong>Destinatário:</strong> {pixRecipient || "A definir"}</p><p><strong>Chave Pix:</strong> <span className="gift-pix-key">{pixKey}</span></p><button className="button button--outline" type="button" onClick={() => copyPixKey(pixKey)}>Copiar chave Pix</button></div>
+              ? <div className="gift-pix-details"><p><strong>Destinatário:</strong> {pixRecipient || "A definir"}</p><p><strong>Chave Pix:</strong> <span className="gift-pix-key">{pixKey}</span></p><button className="button" type="button" onClick={() => copyPixKey(pixKey)}>Copiar chave Pix</button></div>
               : <p className="muted">Os dados do Pix serão adicionados aqui.</p>}
             {pixStatus && <p className="form-status" aria-live="polite">{pixStatus}</p>}
           </section>
@@ -109,7 +111,7 @@ export function GiftCatalog() {
           {messageStatus && <p className="form-status form-status--success" aria-live="polite">{messageStatus}</p>}
           {messageError && <p className="form-status form-status--error" aria-live="polite">{messageError}</p>}
         </form>
-        <button className="button button--outline gift-modal-dismiss" type="button" onClick={() => setSelected(null)}>Fechar</button>
+        <button className="button gift-modal-dismiss" type="button" onClick={() => setSelected(null)}>Fechar</button>
       </div></div>;
     })()}
   </>;
