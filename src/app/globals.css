@@ -93,7 +93,7 @@
 .honeypot { position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden; }
 .message-card .message-gift-label { margin:0;color:var(--olive);font-family:var(--font-body),sans-serif;font-size:.82rem;line-height:1.5; }
 .message-wall { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:1.25rem;columns:initial; }
-.message-card { display:flex;flex-direction:column;gap:.55rem;min-height:175px;height:100%;margin-bottom:0;padding:1.1rem; }
+.message-card { display:flex;flex-direction:column;gap:.4rem;min-height:0;height:100%;margin-bottom:0;padding:.85rem; }
 .message-card > p:first-child { flex:0; }
 .message-card footer { margin-top:0;padding-top:.1rem; }
 @media (max-width:600px) { .message-wall { grid-template-columns:1fr; } }
