@@ -74,7 +74,7 @@ export function GiftCatalog() {
       const response = await fetch("/api/messages", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ fullName: formData.get("fullName"), message: formData.get("message") }),
+        body: JSON.stringify({ fullName: formData.get("fullName"), message: formData.get("message"), giftLabel: selected?.name, website: formData.get("website") }),
       });
       const result = await response.json();
       if (!response.ok) {
@@ -150,6 +150,7 @@ export function GiftCatalog() {
         </div>
 
         <form className="gift-message-form" onSubmit={submitMessage}>
+          <div className="honeypot" aria-hidden="true"><label htmlFor="gift-website">Website</label><input id="gift-website" name="website" tabIndex={-1} autoComplete="off" /></div>
           <div className="form-title"><p className="eyebrow">Com carinho</p><h3>Deixe uma mensagem</h3></div>
           <div className="field"><label htmlFor="gift-message-name">Seu nome</label><input id="gift-message-name" name="fullName" required minLength={3} maxLength={120} /></div>
           <div className="field"><label htmlFor="gift-message-text">Agradecimento ou felicitação</label><textarea id="gift-message-text" name="message" required minLength={5} maxLength={700} /></div>
