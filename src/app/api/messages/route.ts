@@ -3,8 +3,6 @@ import { allowPublicSubmission, isHoneypotFilled, readJsonBody } from "@/lib/pub
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { messageSchema } from "@/lib/validations";
 
-export const runtime = "nodejs";
-
 export async function POST(request: Request) {
   const body = await readJsonBody(request);
   if (body === null) return NextResponse.json({ error: "Envie uma mensagem válida." }, { status: 400 });
