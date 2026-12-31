@@ -91,10 +91,10 @@
 .kitchen-verse p { margin:0; font-family:var(--font-display), Georgia, serif; font-size:clamp(1.15rem, 2vw, 1.4rem); font-style:italic; font-weight:600; line-height:1.45; }
 .kitchen-verse cite { display:block; margin-top:.65rem; font-family:var(--font-body), sans-serif; font-size:.65rem; font-style:normal; font-weight:600; letter-spacing:.18em; text-transform:uppercase; }
 .honeypot { position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden; }
-.message-card .message-gift-label { margin:0 0 .7rem;color:var(--olive);font-family:var(--font-body),sans-serif;font-size:.8rem;line-height:1.5; }
+.message-card .message-gift-label { margin:0 0 .5rem;color:var(--olive);font-family:var(--font-body),sans-serif;font-size:.8rem;line-height:1.5; }
 .message-wall { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:1.25rem;columns:initial; }
-.message-card { display:flex;flex-direction:column;min-height:200px;height:100%;margin-bottom:0;padding:1.1rem; }
+.message-card { display:flex;flex-direction:column;min-height:180px;height:100%;margin-bottom:0;padding:.85rem; }
 .message-card > p:first-child { flex:1; }
-.message-card footer { margin-top:auto;padding-top:.65rem; }
+.message-card footer { margin-top:auto;padding-top:.45rem; }
 @media (max-width:600px) { .message-wall { grid-template-columns:1fr; } }
 .message-consent { margin:1rem 0;align-items:flex-start;line-height:1.5; }
