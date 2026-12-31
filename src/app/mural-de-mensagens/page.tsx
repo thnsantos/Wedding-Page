@@ -25,7 +25,7 @@ async function ApprovedMessages() {
   return <div className="message-wall">{messages.map((message, index) => (
     <article className="message-card" key={`${message.created_at}-${index}`}>
       <p>“{message.body}”</p>
-      {message.gift_label && <p className="message-gift-label">Presenteou com {message.gift_label}</p>}
+      {message.gift_label && <p className="message-gift-label">Presente: {message.gift_label}</p>}
       <footer>{message.display_name}</footer>
     </article>
   ))}</div>;

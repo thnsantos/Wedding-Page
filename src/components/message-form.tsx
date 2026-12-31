@@ -21,7 +21,6 @@ export function MessageForm() {
           fullName: formData.get("fullName"),
           message: formData.get("message"),
           showName: formData.get("showName") === "on",
-          giftGiven: false,
           website: formData.get("website"),
         }),
       });

@@ -25,7 +25,6 @@ export async function POST(request: Request) {
       p_body: parsed.data.message,
       p_gift_label: parsed.data.giftLabel ?? null,
       p_show_name: parsed.data.showName,
-      p_gift_given: parsed.data.giftGiven,
     });
     if (error) throw error;
     return NextResponse.json({ ok: true });
