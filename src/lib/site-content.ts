@@ -85,4 +85,10 @@ export const giftPaymentOptions: Record<string, {
     pixKey: "thiagoncsantos0@gmail.com",
     pixRecipient: "Thiago Nascimento dos Santos",
   },
+  "jogo-de-frigideiras": {
+    purchaseUrl: "https://www.amazon.com.br/dp/B0HFL6GJML",
+    price: 80,
+    pixKey: "thiagoncsantos0@gmail.com",
+    pixRecipient: "Thiago Nascimento dos Santos",
+  },
 };
