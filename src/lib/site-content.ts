@@ -79,4 +79,10 @@ export const giftPaymentOptions: Record<string, {
     pixKey: "thiagoncsantos0@gmail.com",
     pixRecipient: "Thiago Nascimento dos Santos",
   },
+  "panela-de-pressao-de-4-5-litros": {
+    purchaseUrl: "https://www.amazon.com.br/dp/B076HSQQ18",
+    price: 450,
+    pixKey: "thiagoncsantos0@gmail.com",
+    pixRecipient: "Thiago Nascimento dos Santos",
+  },
 };
