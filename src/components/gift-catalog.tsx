@@ -74,7 +74,14 @@ export function GiftCatalog() {
       const response = await fetch("/api/messages", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ fullName: formData.get("fullName"), message: formData.get("message"), giftLabel: selected?.name, website: formData.get("website") }),
+        body: JSON.stringify({
+          fullName: formData.get("fullName"),
+          message: formData.get("message"),
+          giftLabel: selected?.name,
+          showName: formData.get("showName") === "on",
+          giftGiven: formData.get("giftGiven") === "on",
+          website: formData.get("website"),
+        }),
       });
       const result = await response.json();
       if (!response.ok) {
@@ -154,6 +161,8 @@ export function GiftCatalog() {
           <div className="form-title"><p className="eyebrow">Com carinho</p><h3>Deixe uma mensagem</h3></div>
           <div className="field"><label htmlFor="gift-message-name">Seu nome</label><input id="gift-message-name" name="fullName" required minLength={3} maxLength={120} /></div>
           <div className="field"><label htmlFor="gift-message-text">Agradecimento ou felicitação</label><textarea id="gift-message-text" name="message" required minLength={5} maxLength={700} /></div>
+          <label className="choice message-consent"><input name="showName" type="checkbox" /> Autorizo exibir meu nome junto com a mensagem no mural.</label>
+          <label className="choice message-consent"><input name="giftGiven" type="checkbox" /> Já comprei este presente ou enviei o Pix; autorizo essa indicação no mural.</label>
           <button className="button" type="submit">Enviar mensagem</button>
           {messageStatus && <p className="form-status form-status--success" aria-live="polite">{messageStatus}</p>}
           {messageError && <p className="form-status form-status--error" aria-live="polite">{messageError}</p>}

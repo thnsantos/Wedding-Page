@@ -80,3 +80,9 @@
 .kitchen-verse cite { display:block; margin-top:.65rem; font-family:var(--font-body), sans-serif; font-size:.65rem; font-style:normal; font-weight:600; letter-spacing:.18em; text-transform:uppercase; }
 .honeypot { position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden; }
 .message-card .message-gift-label { margin:0 0 1rem;color:var(--olive);font-family:var(--font-body),sans-serif;font-size:.8rem;line-height:1.5; }
+.message-wall { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:1.5rem;columns:initial; }
+.message-card { display:flex;flex-direction:column;min-height:250px;height:100%;margin-bottom:0; }
+.message-card > p:first-child { flex:1; }
+.message-card footer { margin-top:auto;padding-top:1rem; }
+@media (max-width:600px) { .message-wall { grid-template-columns:1fr; } }
+.message-consent { margin:1rem 0;align-items:flex-start;line-height:1.5; }
