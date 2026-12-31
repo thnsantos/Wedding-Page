@@ -52,7 +52,6 @@ export const siteContent = {
     { id: "sanduicheira", name: "Sanduicheira", icon: "🥪", available: 1 },
     { id: "cafeteira-eletrica", name: "Cafeteira elétrica", icon: "☕", available: 1 },
   ],
-  messages: [ { name:"Família", text:"Que a nova jornada de vocês seja sempre repleta de amor, leveza e bons encontros.", date:"Em breve" }, { name:"Amigos", text:"Estamos muito felizes em celebrar este dia tão especial ao lado de vocês.", date:"Em breve" } ],
 } as const;
 
 export const giftPaymentOptions: Record<string, {
