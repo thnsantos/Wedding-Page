@@ -78,7 +78,6 @@ export function GiftCatalog() {
           fullName: formData.get("fullName"),
           message: formData.get("message"),
           giftLabel: selected?.name,
-          showName: formData.get("showName") === "on",
           website: formData.get("website"),
         }),
       });
@@ -160,7 +159,7 @@ export function GiftCatalog() {
           <div className="form-title"><p className="eyebrow">Com carinho</p><h3>Deixe uma mensagem</h3></div>
           <div className="field"><label htmlFor="gift-message-name">Seu nome</label><input id="gift-message-name" name="fullName" required minLength={3} maxLength={120} /></div>
           <div className="field"><label htmlFor="gift-message-text">Agradecimento ou felicitação</label><textarea id="gift-message-text" name="message" required minLength={5} maxLength={700} /></div>
-          <label className="choice message-consent"><input name="showName" type="checkbox" /> Autorizo exibir meu nome junto com a mensagem no mural.</label>
+          <p className="notice message-consent">Seu nome e o presente escolhido serão exibidos junto com a mensagem após a aprovação.</p>
           <button className="button" type="submit">Enviar mensagem</button>
           {messageStatus && <p className="form-status form-status--success" aria-live="polite">{messageStatus}</p>}
           {messageError && <p className="form-status form-status--error" aria-live="polite">{messageError}</p>}

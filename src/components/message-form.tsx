@@ -20,7 +20,6 @@ export function MessageForm() {
         body: JSON.stringify({
           fullName: formData.get("fullName"),
           message: formData.get("message"),
-          showName: formData.get("showName") === "on",
           website: formData.get("website"),
         }),
       });
@@ -53,10 +52,7 @@ export function MessageForm() {
       <label htmlFor="message">Sua mensagem</label>
       <textarea id="message" name="message" required minLength={5} maxLength={700} />
     </div>
-    <label className="choice message-consent">
-      <input name="showName" type="checkbox" />
-      Autorizo exibir meu nome junto com a mensagem no mural.
-    </label>
+    <p className="notice message-consent">Seu nome será exibido junto com a mensagem após a aprovação.</p>
     <button className="button" type="submit">Enviar para moderação</button>
     {status && <p className="form-status form-status--success" aria-live="polite">{status}</p>}
     {error && <p className="form-status form-status--error" aria-live="polite">{error}</p>}
