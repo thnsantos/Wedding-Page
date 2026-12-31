@@ -98,3 +98,47 @@
 .message-card footer { margin-top:0;padding-top:.1rem; }
 @media (max-width:600px) { .message-wall { grid-template-columns:1fr; } }
 .message-consent { margin:1rem 0;align-items:flex-start;line-height:1.5; }
+
+.button { min-height:48px; }
+
+@media (max-width:760px) {
+  .menu-button { min-height:48px;padding:.5rem .25rem;cursor:pointer; }
+  .mobile-nav a { display:flex;min-height:44px;align-items:center; }
+  .page-intro { padding:4.5rem 0 3rem; }
+  .page-intro h1 { font-size:clamp(2.75rem,8vw,4.5rem);line-height:1.05; }
+  .gallery-section { padding:4rem 0; }
+  .gallery-placeholder { min-height:220px;padding:1.5rem; }
+  .gallery-placeholder h2 { font-size:clamp(2rem,7vw,3.2rem); }
+  .framed-image { min-height:clamp(260px,70vw,360px); }
+  .event-card { padding:clamp(1.75rem,6vw,2.5rem) 1rem; }
+  .event-details div { padding-inline:.5rem; }
+}
+
+@media (max-width:600px) {
+  .container { width:calc(100% - 2rem); }
+  .section { padding:3.5rem 0; }
+  .page-intro { padding:3.5rem 0 2.5rem; }
+  .page-intro h1 { font-size:clamp(2.5rem,10vw,3.4rem); }
+  .page-intro .lead { font-size:.95rem; }
+  .hero-copy { padding:2.5rem 0; }
+  .hero h1 { font-size:clamp(2.6rem,11vw,3.5rem); }
+  .hero-date { font-size:clamp(1rem,4.8vw,1.2rem); }
+  .framed-image { min-height:clamp(240px,75vw,320px); }
+  .gift-modal-backdrop { padding:.5rem; }
+  .gift-modal { max-height:calc(100dvh - 1rem);padding:1rem; }
+  .gift-modal-close { top:.55rem;right:.55rem; }
+  .gift-modal h2 { padding-inline:1.5rem;font-size:clamp(1.65rem,7vw,2rem); }
+  .gift-purchase-report { padding:.85rem; }
+  .gift-purchase-report > .button,.gift-purchase-form > .button,.gift-message-form > .button { width:100%; }
+  .catalog-filters { gap:.45rem; }
+  .catalog-filters button { min-height:44px;padding:.65rem .8rem; }
+  .message-card p { font-size:clamp(1.25rem,5vw,1.45rem); }
+}
+
+.gift-card-heading h3,.message-card p,.message-card footer { overflow-wrap:anywhere; }
+
+@media (max-width:380px) {
+  .countdown { gap:.5rem; }
+  .counter { min-width:48px; }
+  .counter span { font-size:.5rem;letter-spacing:.1em; }
+}
