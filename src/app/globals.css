@@ -68,6 +68,18 @@
 
 .gift-card .gift-image { height:auto; aspect-ratio:1; }
 .gift-card .button:hover { background:#63694d; border-color:#63694d; color:#fffdf7; }
+.gift-status--purchased { background:#eee4cf; color:#76583a; }
+.catalog-summary { display:flex; flex-wrap:wrap; justify-content:space-between; gap:.4rem 1rem; color:var(--olive); font-size:.78rem; }
+.gift-purchase-report { margin:1.3rem 0 1.6rem; padding:1.2rem; border:1px solid var(--line); background:#fffefb; }
+.gift-purchase-report > .button { min-width:180px; }
+.gift-purchase-form { max-width:480px; margin:1.2rem auto 0; text-align:left; }
+.gift-purchase-form > p { margin-bottom:1rem; color:#696c5c; font-size:.9rem; }
+.admin-intro { margin:0 0 1.5rem; color:#696c5c; }
+.admin-table-wrap { overflow-x:auto; border:1px solid var(--line); background:var(--paper); }
+.admin-table { width:100%; border-collapse:collapse; text-align:left; }
+.admin-table th,.admin-table td { padding:.9rem 1rem; border-bottom:1px solid var(--line); }
+.admin-table th { color:var(--deep-olive); font-size:.7rem; text-transform:uppercase; letter-spacing:.1em; }
+.admin-table tbody tr:last-child td { border-bottom:0; }
 .page-intro-button { margin-top:1.75rem; }
 .page-intro-button:hover { background:#63694d; border-color:#63694d; color:#fffdf7; }
 

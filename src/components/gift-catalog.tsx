@@ -9,6 +9,13 @@ const currencyFormatter = new Intl.NumberFormat("pt-BR", { style: "currency", cu
 export function GiftCatalog() {
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<(typeof siteContent.gifts)[number] | null>(null);
+  const [availability, setAvailability] = useState<Record<string, boolean> | null>(null);
+  const [availabilityError, setAvailabilityError] = useState("");
+  const [giftFilter, setGiftFilter] = useState<"all" | "available" | "purchased">("all");
+  const [purchaseFormOpen, setPurchaseFormOpen] = useState(false);
+  const [purchaseStatus, setPurchaseStatus] = useState("");
+  const [purchaseError, setPurchaseError] = useState("");
+  const [purchaseSubmitting, setPurchaseSubmitting] = useState(false);
   const [messageStatus, setMessageStatus] = useState("");
   const [messageError, setMessageError] = useState("");
   const [pixStatus, setPixStatus] = useState("");
@@ -16,8 +23,30 @@ export function GiftCatalog() {
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const gifts = useMemo(() => {
     const normalize = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-    return siteContent.gifts.filter((gift) => normalize(gift.name).includes(normalize(search.trim())));
-  }, [search]);
+    return siteContent.gifts.filter((gift) => {
+      const matchesSearch = normalize(gift.name).includes(normalize(search.trim()));
+      const isAvailable = availability?.[gift.id];
+      const matchesFilter = giftFilter === "all"
+        || (giftFilter === "available" && isAvailable === true)
+        || (giftFilter === "purchased" && isAvailable === false);
+      return matchesSearch && matchesFilter;
+    });
+  }, [availability, giftFilter, search]);
+
+  useEffect(() => {
+    async function loadAvailability() {
+      try {
+        const response = await fetch("/api/gift-reservations", { cache: "no-store" });
+        const result = await response.json();
+        if (!response.ok || !Array.isArray(result.gifts)) throw new Error("availability_unavailable");
+        setAvailability(Object.fromEntries(result.gifts.map((gift: { gift_slug: string; is_available: boolean }) => [gift.gift_slug, gift.is_available])));
+        setAvailabilityError("");
+      } catch {
+        setAvailabilityError("Não foi possível verificar a disponibilidade. Tente atualizar a página.");
+      }
+    }
+    void loadAvailability();
+  }, []);
 
   useEffect(() => {
     if (!selected) return;
@@ -95,6 +124,38 @@ export function GiftCatalog() {
     }
   }
 
+  async function submitPurchase(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!selected) return;
+    setPurchaseStatus("");
+    setPurchaseError("");
+    setPurchaseSubmitting(true);
+
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+    try {
+      const response = await fetch("/api/gift-reservations", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ giftId: selected.id, fullName: formData.get("fullName"), website: formData.get("website") }),
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        setPurchaseError(result.error || "Não foi possível confirmar o presente.");
+        if (response.status === 409) setAvailability((current) => ({ ...current, [selected.id]: false }));
+        return;
+      }
+      setAvailability((current) => ({ ...current, [selected.id]: false }));
+      setPurchaseStatus("Obrigado! O presente foi marcado como comprado.");
+      form.reset();
+      setPurchaseFormOpen(false);
+    } catch {
+      setPurchaseError("Não foi possível conectar. Tente novamente.");
+    } finally {
+      setPurchaseSubmitting(false);
+    }
+  }
+
   async function copyPixKey(pixKey: string) {
     try {
       await navigator.clipboard.writeText(pixKey);
@@ -107,14 +168,16 @@ export function GiftCatalog() {
   return <>
     <div className="catalog-toolbar">
       <div className="field catalog-search"><label htmlFor="gift-search">Buscar presente</label><input id="gift-search" type="search" placeholder="Digite o nome do presente" value={search} onChange={(event) => setSearch(event.target.value)} /></div>
-      <div className="catalog-summary"><span>{siteContent.gifts.length} presentes na lista</span><span>Disponibilidade em breve</span></div>
-      <div className="catalog-filters" aria-label="Filtros de disponibilidade"><button type="button" aria-pressed="true">Todos</button><button type="button" disabled>Disponíveis</button><button type="button" disabled>Reservados</button></div>
+      <div className="catalog-summary"><span>{siteContent.gifts.length} presentes na lista</span><span>{availability ? `${Object.values(availability).filter(Boolean).length} disponíveis · ${Object.values(availability).filter((item) => !item).length} comprados` : "Verificando disponibilidade…"}</span></div>
+      <div className="catalog-filters" aria-label="Filtros de disponibilidade"><button type="button" aria-pressed={giftFilter === "all"} onClick={() => setGiftFilter("all")}>Todos</button><button type="button" aria-pressed={giftFilter === "available"} onClick={() => setGiftFilter("available")}>Disponíveis</button><button type="button" aria-pressed={giftFilter === "purchased"} onClick={() => setGiftFilter("purchased")}>Comprados</button></div>
     </div>
+    {availabilityError && <p className="form-status form-status--error" role="status">{availabilityError}</p>}
     <div className="gift-grid">{gifts.map((gift) => {
       const price = giftPaymentOptions[gift.id]?.price;
+      const isAvailable = availability?.[gift.id];
       return <article className="gift-card" key={gift.id}>
         <div className="gift-image"><Image src={`/images/presentes/${gift.id}.webp`} alt={`Imagem de ${gift.name}`} width={1254} height={1254} sizes="(max-width: 760px) 90vw, (max-width: 1024px) 45vw, 30vw" /></div>
-        <div className="gift-card-body"><div className="gift-card-heading"><h3>{gift.name}</h3>{price !== null && price !== undefined && <span className="gift-card-price">{currencyFormatter.format(price)}</span>}</div><button className="button" type="button" onClick={() => { setSelected(gift); setMessageStatus(""); setMessageError(""); setPixStatus(""); }}>Quero presentear</button></div>
+        <div className="gift-card-body"><div className="gift-card-heading"><h3>{gift.name}</h3>{price !== null && price !== undefined && <span className="gift-card-price">{currencyFormatter.format(price)}</span>}</div><span className={`gift-status ${isAvailable === false ? "gift-status--purchased" : ""}`}>{isAvailable === undefined ? "Verificando" : isAvailable ? "Disponível" : "Comprado"}</span><button className="button" type="button" disabled={isAvailable !== true} onClick={() => { setSelected(gift); setMessageStatus(""); setMessageError(""); setPixStatus(""); setPurchaseStatus(""); setPurchaseError(""); setPurchaseFormOpen(false); }}>Quero presentear</button></div>
       </article>;
     })}</div>
     {gifts.length === 0 && <p className="catalog-empty">Nenhum presente encontrado. Tente outra busca.</p>}
@@ -153,6 +216,18 @@ export function GiftCatalog() {
             {pixStatus && <p className="form-status" aria-live="polite">{pixStatus}</p>}
           </section>
         </div>
+
+        <section className="gift-purchase-report" aria-label="Confirmar presente comprado">
+          <button className="button" type="button" onClick={() => { setPurchaseFormOpen((open) => !open); setPurchaseError(""); setPurchaseStatus(""); }}>Já comprei</button>
+          {purchaseFormOpen && <form className="gift-purchase-form" onSubmit={submitPurchase}>
+            <p>Informe seu nome para registrarmos este presente como comprado.</p>
+            <div className="honeypot" aria-hidden="true"><label htmlFor="purchase-website">Website</label><input id="purchase-website" name="website" tabIndex={-1} autoComplete="off" /></div>
+            <div className="field"><label htmlFor="purchase-name">Seu nome</label><input id="purchase-name" name="fullName" required minLength={3} maxLength={120} autoComplete="name" /></div>
+            <button className="button" type="submit" disabled={purchaseSubmitting}>{purchaseSubmitting ? "Salvando…" : "Confirmar como comprado"}</button>
+          </form>}
+          {purchaseStatus && <p className="form-status form-status--success" aria-live="polite">{purchaseStatus}</p>}
+          {purchaseError && <p className="form-status form-status--error" aria-live="polite">{purchaseError}</p>}
+        </section>
 
         <form className="gift-message-form" onSubmit={submitMessage}>
           <div className="honeypot" aria-hidden="true"><label htmlFor="gift-website">Website</label><input id="gift-website" name="website" tabIndex={-1} autoComplete="off" /></div>

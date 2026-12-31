@@ -23,7 +23,7 @@ export function isHoneypotFilled(body: unknown): boolean {
 export async function allowPublicSubmission(
   supabase: SupabaseClient,
   request: Request,
-  form: "rsvp" | "message",
+  form: "rsvp" | "message" | "gift",
 ): Promise<boolean> {
   const hmacKey = process.env.SUPABASE_SECRET_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!hmacKey) throw new Error("Supabase server key is not configured.");
